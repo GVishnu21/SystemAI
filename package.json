@@ -1,0 +1,69 @@
+{
+  "name": "system-audio-ai-assistant",
+  "productName": "System Audio AI Assistant",
+  "version": "0.1.0",
+  "description": "Capture Windows system playback audio, transcribe live, summarize and ask Claude about it.",
+  "main": "out/main/index.js",
+  "author": "Vishnu Vardhan Reddy",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
+    "test:capture": "electron-vite build && electron . --capture-selftest",
+    "dist": "electron-vite build && electron-builder --win nsis",
+    "icon": "node --experimental-strip-types --no-warnings scripts/make-icon.mts",
+    "start": "electron-vite build && electron-vite preview"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "ws": "^8.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/ws": "^8.18.2",
+    "@vitejs/plugin-react": "^6.3.0",
+    "electron": "^45.3.3",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "build": {
+    "appId": "com.systemaudioai.assistant",
+    "productName": "System Audio AI Assistant",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "out/**",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "System Audio AI Assistant"
+    },
+    "publish": null
+  }
+}
