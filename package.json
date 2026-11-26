@@ -1,7 +1,7 @@
 {
   "name": "system-audio-ai-assistant",
   "productName": "System Audio AI Assistant",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Capture Windows system playback audio, transcribe live, summarize and ask Claude about it.",
   "main": "out/main/index.js",
   "author": "Vishnu Vardhan Reddy",

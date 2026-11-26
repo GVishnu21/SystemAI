@@ -42,6 +42,15 @@ export function App() {
   const [freeErr, setFreeErr] = useState('')
   const freeId = useRef<string | null>(null)
   const askEnd = useRef<HTMLDivElement>(null)
+  const boxRef = useRef<HTMLTextAreaElement>(null)
+  const MAX_BOX = Math.round(window.innerHeight * 0.5)
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = Math.min(el.scrollHeight, MAX_BOX) + 'px'
+    el.scrollTop = el.scrollHeight // keep the newest transcript line in view once the box is at max height
+  }, [freeQ, view])
   const lastSegId = useRef(0) // newest saved line seen
   const clearedBefore = useRef(0) // lines with id <= this belong to old (already asked/copied) context
   const clearContext = () => {
@@ -339,11 +348,19 @@ export function App() {
               </button>
             </div>
             <div className="askbar">
-              <input
+              <textarea
+                ref={boxRef}
+                rows={1}
                 placeholder="Ask anything"
                 value={freeQ}
+                disabled={freeBusy}
                 onChange={(e) => setFreeQ(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && void askFree()}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    void askFree()
+                  }
+                }}
               />
               <button className="send" title="Send (Enter)" disabled={freeBusy || !freeQ.trim()} onClick={() => void askFree()}>
                 {freeBusy ? '…' : <Icon.Send />}

@@ -208,3 +208,18 @@ html, body, #root { background: transparent; }
 .bottombar { padding: 6px 14px 10px; }
 .hint { margin-bottom: 6px; font-size: 11px; }
 .center-btns { gap: 10px; }
+
+/* ===== boxes grow with their content (like a chat input), then scroll at the available height ===== */
+.transcript-panel { flex: 0 1 auto; min-height: 0; }
+.transcript-panel .transcript { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+.transcript-panel:not(:has(.seg)):not(:has(.alert)):not(:has(.muted)) { display: none; }
+.answer-panel { flex: 1 1 auto; max-height: none; }
+.answer-panel .ask-out { flex: 1 1 auto; min-height: 0; }
+.mini-row { margin-top: auto; }
+.askbar { height: auto; min-height: 42px; align-items: flex-end; padding: 5px 5px 5px 16px; border-radius: 22px; }
+.askbar textarea { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; resize: none; font: inherit; font-size: 14px; color: #0b1020; line-height: 1.4; padding: 6px 0; max-height: 140px; }
+.askbar textarea::placeholder { color: #6b7694; }
+
+/* the text box grows with its content up to half the window, then scrolls */
+.askbar textarea { max-height: 50vh; overflow-y: auto; }
+.askbar { align-items: flex-end; }
