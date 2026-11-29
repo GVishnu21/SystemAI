@@ -10,6 +10,7 @@ type View = 'live' | 'library' | 'search' | 'settings'
 
 export function App() {
   const [view, setView] = useState<View>('live')
+  const [adjustOpen, setAdjustOpen] = useState(false)
   const [sessions, setSessions] = useState<SessionRow[]>([])
   const [selected, setSelected] = useState<number | null>(null)
 
@@ -434,11 +435,25 @@ export function App() {
               </button>
             </div>
             <div className="transp">
+              {transparent && adjustOpen && (
+                <div className="adjust-pop">
+                  <input type="range" min={30} max={98} value={Math.round(opacity * 100)} onChange={(e) => setOpacity(Number(e.target.value) / 100)} aria-label="Panel opacity" />
+                  <span>{Math.round(opacity * 100)}%</span>
+                </div>
+              )}
+              <button
+                className="adjust-btn"
+                style={{ visibility: transparent ? 'visible' : 'hidden' }}
+                title="Adjust panel opacity"
+                aria-label="Adjust panel opacity"
+                onClick={() => setAdjustOpen(!adjustOpen)}
+              >
+                &#9681;
+              </button>
               <button className={'switch' + (transparent ? ' on' : '')} onClick={() => setTransparent(!transparent)} aria-label="Transparent mode">
                 <i />
               </button>
               <small>Transparent</small>
-              {transparent && <input type="range" min={30} max={98} value={Math.round(opacity * 100)} onChange={(e) => setOpacity(Number(e.target.value) / 100)} />}
             </div>
           </div>
         </footer>

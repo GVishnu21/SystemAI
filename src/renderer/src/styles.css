@@ -223,3 +223,68 @@ html, body, #root { background: transparent; }
 /* the text box grows with its content up to half the window, then scrolls */
 .askbar textarea { max-height: 50vh; overflow-y: auto; }
 .askbar { align-items: flex-end; }
+
+/* ===== floating glass overlay (transparent mode): independent charcoal panels over the real desktop ===== */
+.shell.clear {
+  --glass-bg: rgba(22, 25, 34, var(--glass));
+  --glass-edge: rgba(255, 255, 255, .09);
+  --glass-shadow: 0 8px 24px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .06) inset;
+}
+/* top toolbar = one rounded floating panel */
+.shell.clear .topbar {
+  margin: 8px 10px 0; padding: 6px 8px; border-radius: 18px;
+  background: var(--glass-bg); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+}
+.shell.clear .seg-tabs, .shell.clear .chip, .shell.clear .winctl button {
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--glass-edge); box-shadow: none; color: #b7bfd0;
+}
+.shell.clear .seg-tabs { padding: 2px; }
+.shell.clear .seg-tabs button { color: #9aa3b5; padding: 5px 12px; font-size: 13px; }
+.shell.clear .seg-tabs button.on { background: rgba(255, 255, 255, .14); color: #fff; }
+.shell.clear .chip { padding: 5px 14px; font-size: 13px; }
+.shell.clear .chip.on { color: #fff; background: rgba(91, 109, 240, .35); border-color: rgba(120, 136, 255, .7); }
+.shell.clear .winctl { display: flex; gap: 4px; padding-left: 4px; }
+.shell.clear .winctl button { width: 30px; height: 30px; border-radius: 10px; padding: 0; }
+.shell.clear .winctl button:hover { background: rgba(255, 255, 255, .16); color: #fff; }
+/* middle stays see-through; only message bubbles are glass */
+.shell.clear .stage { background: transparent; }
+.shell.clear .qbox, .shell.clear .ask-out .md, .shell.clear .seg, .shell.clear .alert {
+  background: var(--glass-bg); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); color: #f2f4f8; border-radius: 16px;
+}
+.shell.clear .ask-out .muted, .shell.clear .mini-row .check, .shell.clear .mini-row .linkbtn { color: #aeb6c8; }
+/* bottom controls = separate floating pills */
+.shell.clear .bottombar { padding: 6px 12px 12px; }
+.shell.clear .hint {
+  background: var(--glass-bg); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+  color: #cfd5e3; width: fit-content; margin: 0 auto 8px; padding: 4px 14px; border-radius: 999px;
+}
+.shell.clear .hint kbd { background: rgba(255, 255, 255, .12); border: 1px solid var(--glass-edge); border-radius: 6px; padding: 0 6px; color: #fff; }
+.shell.clear .round { background: var(--glass-bg); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); color: #fff; }
+.shell.clear .round:hover:not(:disabled) { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); }
+.shell.clear .round.ear { background: rgba(43, 58, 143, calc(var(--glass) + .1)); border-color: rgba(120, 136, 255, .7); }
+.shell.clear .round.ear.rec { background: rgba(185, 28, 28, .9); border-color: #ef4444; }
+.shell.clear .center-btns { display: flex; gap: 10px; }
+.shell.clear .transp {
+  display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 999px;
+  background: var(--glass-bg); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow);
+}
+.shell.clear .transp small { background: none; border: 0; box-shadow: none; padding: 0; color: #cfd5e3; }
+.shell.clear .askbar { background: var(--glass-bg); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow); }
+.shell.clear .askbar textarea { color: #f2f4f8; }
+.shell.clear .askbar textarea::placeholder { color: #8c95a9; }
+.shell.clear .rec-banner { box-shadow: var(--glass-shadow); }
+
+/* faint glass sheet: the window itself is a barely-there pane with a hairline edge (wallpaper stays fully visible) */
+.shell.clear {
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+
+/* opacity control: fixed-size pill, slider floats above it so nothing shifts when Transparent is toggled */
+.transp { position: relative; flex-direction: row !important; align-items: center; gap: 8px; white-space: nowrap; }
+.adjust-btn { width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .08); color: #e5e9f4; font-size: 13px; line-height: 1; padding: 0; cursor: pointer; }
+.adjust-btn:hover { background: rgba(255, 255, 255, .2); }
+.adjust-pop { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(22, 25, 34, .92); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); color: #cfd5e3; font-size: 12px; }
+.adjust-pop input[type=range] { width: 110px; accent-color: #5b6df0; }
