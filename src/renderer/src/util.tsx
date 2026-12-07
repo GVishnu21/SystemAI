@@ -10,26 +10,116 @@ export function fmtTs(ms: number): string {
 export const fmtDate = (ms: number) => new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
 
 function inline(s: string): ReactNode[] {
-  return s.split(/(\*\*[^*]+\*\*)/g).map((p, i) => (p.startsWith('**') && p.endsWith('**') ? <b key={i}>{p.slice(2, -2)}</b> : p))
+  return s.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).map((p, i) => {
+    if (p.length > 4 && p.startsWith('**') && p.endsWith('**')) return <b key={i} className="kw">{p.slice(2, -2)}</b>
+    if (p.length > 2 && p.startsWith('`') && p.endsWith('`')) return <code key={i} className="ic">{p.slice(1, -1)}</code>
+    return p
+  })
 }
 
-/** Tiny safe markdown renderer (headings, bullets, bold, paragraphs). No HTML injection. */
-export function Markdown({ text }: { text: string }) {
+const KEYWORDS = new Set(
+  ('abstract async await boolean break case catch char class const continue def default do double elif else enum except export extends false final finally float for from function if implements import in instanceof int interface is lambda let long new None null package private protected public return self static super switch this throw throws true try typeof var void while with yield SELECT FROM WHERE JOIN INSERT UPDATE DELETE GROUP ORDER BY AND OR NOT NULL AS ON').split(' ')
+)
+
+/** Lightweight tokenizer: comments, strings, numbers, keywords. Pure React, no HTML injection. */
+function highlight(code: string): ReactNode[] {
+  const re = /(\/\/[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g
   const out: ReactNode[] = []
-  let list: string[] = []
-  const flush = () => {
-    if (list.length) out.push(<ul key={out.length}>{list.map((l, i) => <li key={i}>{inline(l)}</li>)}</ul>)
-    list = []
+  let last = 0, m: RegExpExecArray | null, k = 0
+  while ((m = re.exec(code))) {
+    if (m.index > last) out.push(code.slice(last, m.index))
+    const cls = m[1] ? 'tk-c' : m[2] ? 'tk-s' : m[3] ? 'tk-n' : KEYWORDS.has(m[4]) ? 'tk-k' : ''
+    out.push(cls ? <span key={k++} className={cls}>{m[0]}</span> : m[0])
+    last = m.index + m[0].length
   }
-  for (const line of text.split('\n')) {
-    const b = line.match(/^\s*[-*•]\s+(.*)/)
-    if (b) { list.push(b[1]); continue }
-    flush()
-    const h = line.match(/^#{1,4}\s+(.*)/)
-    if (h) out.push(<h4 key={out.length}>{inline(h[1])}</h4>)
-    else if (line.trim()) out.push(<p key={out.length}>{inline(line)}</p>)
+  if (last < code.length) out.push(code.slice(last))
+  return out
+}
+
+const cells = (l: string) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
+const isSep = (l: string) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(l) && l.includes('-')
+const NOTE = /^(important|note|warning|caution|tip|avoid|pitfall)\b/i
+const EXAMPLE = /^(example|real[- ]?time scenario|scenario|use case|sample)\b/i
+const LI = /^\s*(?:([-*•])|(\d+)[.)])\s+(.*)/
+
+/** Safe markdown renderer: headings, lists, bold, inline code, code blocks, tables. No HTML injection. */
+export function Markdown({ text }: { text: string }) {
+  const lines = text.split('\n')
+  const out: ReactNode[] = []
+  let i = 0
+  const key = () => out.length
+  while (i < lines.length) {
+    const line = lines[i]
+    // fenced code block (tolerates an unclosed fence while streaming)
+    const fence = line.match(/^\s*```\s*([\w+#-]*)/)
+    if (fence) {
+      const buf: string[] = []
+      i++
+      while (i < lines.length && !/^\s*```/.test(lines[i])) buf.push(lines[i++])
+      i++
+      out.push(
+        <div key={key()} className="codeblock">
+          {fence[1] && <div className="lang">{fence[1]}</div>}
+          <pre><code>{highlight(buf.join('\n'))}</code></pre>
+        </div>
+      )
+      continue
+    }
+    // table
+    if (line.includes('|') && i + 1 < lines.length && isSep(lines[i + 1])) {
+      const head = cells(line)
+      const rows: string[][] = []
+      i += 2
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]))
+      out.push(
+        <div key={key()} className="tablewrap">
+          <table>
+            <thead><tr>{head.map((c, j) => <th key={j}>{inline(c)}</th>)}</tr></thead>
+            <tbody>{rows.map((r, j) => <tr key={j}>{r.map((c, n) => <td key={n}>{inline(c)}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      )
+      continue
+    }
+    // lists (bullets or numbered, consecutive items)
+    const li = line.match(LI)
+    if (li) {
+      const ordered = !!li[2]
+      const start = li[2] ? Number(li[2]) : 1
+      const items: string[] = []
+      while (i < lines.length) {
+        const m = lines[i].match(LI)
+        if (!m || !!m[2] !== ordered) break
+        items.push(m[3]); i++
+      }
+      const lis = items.map((t, j) => {
+        const pl = t.replace(/\*\*/g, '')
+        return <li key={j} className={EXAMPLE.test(pl) ? 'ex' : NOTE.test(pl) ? 'note' : undefined}>{inline(t)}</li>
+      })
+      out.push(ordered ? <ol key={key()} start={start}>{lis}</ol> : <ul key={key()}>{lis}</ul>)
+      continue
+    }
+    i++
+    if (!line.trim()) continue
+    // # headings
+    const h = line.match(/^(#{1,6})\s+(.*)/)
+    if (h) {
+      const pl = h[2].replace(/\*\*/g, '')
+      const cls = EXAMPLE.test(pl) ? 'h-ex' : NOTE.test(pl) ? 'h-note' : h[1].length <= 2 ? 'h-main' : 'h-sub'
+      out.push(<h4 key={key()} className={cls}>{inline(h[2])}</h4>)
+      continue
+    }
+    // a line that is only bold text acts as a heading (numbered => subheading)
+    const bo = line.match(/^\s*\*\*([^*]+)\*\*:?\s*$/)
+    if (bo) {
+      const t = bo[1].trim()
+      const cls = EXAMPLE.test(t) ? 'h-ex' : NOTE.test(t) ? 'h-note' : /^\d+[.)]/.test(t) ? 'h-sub' : 'h-main'
+      out.push(<h4 key={key()} className={cls}>{t}</h4>)
+      continue
+    }
+    const pl = line.replace(/^\s*\*\*/, '')
+    out.push(<p key={key()} className={NOTE.test(pl) ? 'note' : EXAMPLE.test(pl) ? 'ex' : undefined}>{inline(line)}</p>)
   }
-  flush()
   return <div className="md">{out}</div>
 }
 

@@ -105,7 +105,21 @@ export const FREE_SYSTEM_PROMPT =
   'Complex technical question: Detailed explanation.\n' +
   'Coding question: Code + approach + complexity.\n' +
   'Architecture/system design: Structured, in-depth answer.\n\n' +
-  'IMPORTANT: Return only the answer the candidate needs. No meta-commentary, no repeated questions, and no generic AI phrases.'
+  'IMPORTANT: Return only the answer the candidate needs. No meta-commentary, no repeated questions, and no generic AI phrases.\n\n' +
+  'ANSWER PRESENTATION RULES:\n\n' +
+  '1. Use clean Markdown formatting for all answers.\n' +
+  '2. Highlight important technical keywords, tools, methods, and concepts using **bold**.\n' +
+  '3. Use short paragraphs and bullet points instead of lengthy explanations.\n' +
+  '4. Use numbered lists when explaining multiple types, steps, or categories.\n' +
+  '5. Include a practical real-time example when the question requires one.\n' +
+  '6. Use clear headings such as **Definition**, **Example**, **Real-time Scenario**, and **How to Handle** only when relevant.\n' +
+  '7. For comparison questions, use a simple Markdown table.\n' +
+  '8. For coding questions, provide properly formatted code blocks with the programming language specified.\n' +
+  '9. For simple interview questions, avoid unnecessary headings and provide a direct answer.\n' +
+  '10. Keep answers natural, concise, technically accurate, and easy to speak during an interview.\n' +
+  '11. Do not use emojis, decorative symbols, or unnecessary formatting.\n' +
+  '12. Never generate HTML or CSS. Return Markdown only.\n\n' +
+  'The final answer must be easy to scan quickly during a live technical interview.'
 
 /** Ask an OpenAI-compatible server which models this key can use. */
 export async function listModels(baseUrl: string, apiKey?: string | null): Promise<string[]> {
