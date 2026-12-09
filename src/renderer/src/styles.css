@@ -313,3 +313,8 @@ html, body, #root { background: transparent; }
 .adjust-btn:hover { background: rgba(255, 255, 255, .2); }
 .adjust-pop { position: absolute; right: 0; bottom: calc(100% + 8px); display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(22, 25, 34, .92); border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); color: #cfd5e3; font-size: 12px; }
 .adjust-pop input[type=range] { width: 110px; accent-color: #5b6df0; }
+
+/* ===== recording dot + time live in the top bar; question shows one line (scrolls), answer does not auto-scroll ===== */
+.rec-mini { display: flex; align-items: center; gap: 8px; margin-left: 10px; flex-shrink: 0; }
+.rec-mini .timer { margin-left: 0; font-size: 13px; color: #fca5a5; }
+.qbox, .shell.clear .qbox { flex-shrink: 0; line-height: 1.4; max-height: calc(1.4em + 16px); overflow-y: auto; }

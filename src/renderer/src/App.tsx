@@ -74,10 +74,11 @@ export function App() {
       }),
     []
   )
+  // Start each new question at the top; do not auto-scroll while the answer streams in.
   useEffect(() => {
     const el = askEnd.current?.parentElement
-    if (el) el.scrollTop = el.scrollHeight
-  }, [freeA])
+    if (el) el.scrollTop = 0
+  }, [freeQShown])
 
   // Sends the text box (live transcript + any edits). The box then starts empty for the next question.
   const askFree = async () => {
@@ -277,6 +278,12 @@ export function App() {
             </button>
           ))}
         </div>
+        {recording && (
+          <div className="rec-mini" role="status" title="Recording system audio (microphone not used)">
+            <span className="rec-dot" />
+            <span className="timer">{fmtTs(elapsed)}</span>
+          </div>
+        )}
         <div className="drag-fill" />
         <button className={'chip' + (floatOn ? ' on' : '')} onClick={() => setFloatOn(!floatOn)} title="Keep this window on top of other windows (Ctrl+Shift+Space hides/shows it)">
           Float
@@ -290,17 +297,6 @@ export function App() {
           </button>
         </div>
       </header>
-
-      {recording && (
-        <div className="rec-banner" role="status">
-          <span className="rec-dot" /> <b>RECORDING SYSTEM AUDIO</b>
-          <span className="muted hide-sm">playback only · microphone not used</span>
-          <span className="timer">{fmtTs(elapsed)}</span>
-          <div className="meter">
-            <div style={{ width: `${Math.min(100, Math.sqrt(level) * 220)}%` }} />
-          </div>
-        </div>
-      )}
 
       <main className="stage">
         {view === 'live' && (
