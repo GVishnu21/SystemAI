@@ -30,6 +30,13 @@ npm run dist     # -> dist\System Audio AI Assistant Setup 0.1.0.exe
 ```
 The installer is unsigned, so Windows SmartScreen will warn ("More info" → "Run anyway"). Sign with your own certificate for distribution.
 
+To rebuild from scratch (PowerShell), delete the old `dist` folder first:
+```powershell
+Remove-Item -Recurse -Force dist
+npm run dist
+```
+If `Remove-Item` fails, the app is still running and has the files locked. Close it and try again.
+
 ## Tests
 ```
 npm test                      # unit tests: SQLite/FTS, STT client vs mock server, context building, privacy checks
